@@ -86,6 +86,7 @@ dialog[open]{animation:u .24s cubic-bezier(.2,.8,.2,1)}@keyframes u{from{transfo
 .act h3{margin:0;font-size:19px;line-height:1.25}
 .act dl{margin:0;display:grid;grid-template-columns:82px 1fr;gap:8px 12px;font-size:16px}.act dt{color:var(--soft)}.act dd{margin:0;font-weight:500}
 .act p{font-size:15px;color:var(--soft)}
+.aussi{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
 .go{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;text-decoration:none;text-align:center;padding:8px 16px}
 .alt{display:flex;min-height:44px;align-items:center;justify-content:center;color:inherit;font-weight:600}
 .sh a:focus-visible{outline:3px solid var(--sun)}
@@ -94,7 +95,6 @@ dialog[open]{animation:u .24s cubic-bezier(.2,.8,.2,1)}@keyframes u{from{transfo
 
 <script>{
 const $=i=>document.getElementById(i),CFF='https://www.sbb.ch/fr/offres/carte-journaliere-degriffee',PLEINURL='https://www.sbb.ch/fr/offres/carte-journaliere-pour-le-demi-tarif',COM='https://www.cartejournaliere-commune.ch/fr',
-MAP='https://maps.apple.com/?q='+encodeURIComponent('Le Bourg 9, 1610 Oron-la-Ville'),
 LAU='https://www.lausanne-tourisme.ch/fr/cartes-journalieres-cff/',MAPL='https://maps.apple.com/?q='+encodeURIComponent('Avenue Louis-Ruchonnet 1, 1003 Lausanne');
 const PLEIN={2:81,1:134},BAS={2:39,1:66},HAUT={2:59,1:99};
 let lit=false,data=null,cfg={rabais:10,fermetures:[],avis:{du:'2026-12-24',au:'2027-01-04',texte:'Horaires des fêtes à confirmer : appelle avant de te déplacer.'}},cl=2;
@@ -160,9 +160,8 @@ function ouvre(s){const j=jour(s),c=$('corps');$('dt').textContent=cap(long(s));
   a.append(el('h3','','Au guichet d\u2019Oron\u2011la\u2011Ville'));
   a.append(dl([['Jusqu\'au',`${long(j.o.limite)}${j.o.bas?', ensuite '+(HAUT[cl]-cfg.rabais)+'\u00a0CHF':''}`],['Adresse','Le Bourg 9, Contrôle des habitants'],['Horaires','lu et je 8h–11h30, 14h–18h; ma, me, ve 8h–11h30'],['Téléphone','021 908 04 12'],['Prix',`${j.o.brut} CHF, moins ${cfg.rabais} CHF de rabais pour les habitants`]]));
   if(cfg.avis&&cfg.avis.texte&&j.o.p<=cfg.avis.au&&j.o.limite>=cfg.avis.du)a.append(el('p','',cfg.avis.texte));
-  if(j.l.prix!=null)a.append(el('p','',`Guichet fermé ? L'Office du tourisme de Lausanne la vend aussi, tous les jours de 9h à 18h, à ${j.l.prix} CHF.`));
-  a.append(lien('Itinéraire vers le guichet',MAP,'go'));
-  a.append(lien('Voir les disponibilités sur le site des communes',COM,'alt'));
+  a.append(lien('Voir les disponibilités en ligne',COM,'go'));
+  if(j.l.prix!=null){const l=el('div','aussi');l.append(el('h3','',`Ou à Lausanne, ${j.l.prix} CHF`),dl([['Jusqu\'au',long(j.l.limite)+(j.l.bas?`, ensuite ${HAUT[cl]}\u00a0CHF`:'')],['Où',"Office du tourisme, avenue Louis-Ruchonnet 1, près de la gare"],['Horaires','tous les jours 9h–18h, sauf 25 décembre et 1er janvier']]),lien('Itinéraire vers Lausanne',MAPL,'alt'));a.append(l)}
   a.append(lien('Comparer avec le prix CFF en ligne',CFF,'alt'))
  }else if(j.qui==='l'){
   a.append(el('h3','',"À l'Office du tourisme de Lausanne"));
