@@ -86,7 +86,12 @@ dialog[open]{animation:u .24s cubic-bezier(.2,.8,.2,1)}@keyframes u{from{transfo
 .act h3{margin:0;font-size:19px;line-height:1.25}
 .act dl{margin:0;display:grid;grid-template-columns:82px 1fr;gap:8px 12px;font-size:16px}.act dt{color:var(--soft)}.act dd{margin:0;font-weight:500}
 .act p{font-size:15px;color:var(--soft)}
-.aussi{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.aussi{border-radius:14px;background:var(--cell);font-size:15px}
+.aussi summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-weight:600}
+.aussi summary::-webkit-details-marker{display:none}.aussi summary b{margin-left:auto;white-space:nowrap}
+.aussi summary::after{content:"";width:8px;height:8px;flex:none;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.aussi[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.aussi dl{padding:4px 14px 0;font-size:15px}.aussi .alt{margin-bottom:4px}
 .go{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;text-decoration:none;text-align:center;padding:8px 16px}
 .alt{display:flex;min-height:44px;align-items:center;justify-content:center;color:inherit;font-weight:600}
 .sh a:focus-visible{outline:3px solid var(--sun)}
@@ -161,7 +166,7 @@ function ouvre(s){const j=jour(s),c=$('corps');$('dt').textContent=cap(long(s));
   a.append(dl([['Jusqu\'au',`${long(j.o.limite)}${j.o.bas?', ensuite '+(HAUT[cl]-cfg.rabais)+'\u00a0CHF':''}`],['Adresse','Le Bourg 9, Contrôle des habitants'],['Horaires','lu et je 8h–11h30, 14h–18h; ma, me, ve 8h–11h30'],['Téléphone','021 908 04 12'],['Prix',`${j.o.brut} CHF, moins ${cfg.rabais} CHF de rabais pour les habitants`]]));
   if(cfg.avis&&cfg.avis.texte&&j.o.p<=cfg.avis.au&&j.o.limite>=cfg.avis.du)a.append(el('p','',cfg.avis.texte));
   a.append(lien('Voir les disponibilités en ligne',COM,'go'));
-  if(j.l.prix!=null){const l=el('div','aussi');l.append(el('h3','',`Ou à Lausanne, ${j.l.prix} CHF`),dl([['Jusqu\'au',long(j.l.limite)+(j.l.bas?`, ensuite ${HAUT[cl]}\u00a0CHF`:'')],['Où',"Office du tourisme, avenue Louis-Ruchonnet 1, près de la gare"],['Horaires','tous les jours 9h–18h, sauf 25 décembre et 1er janvier']]),lien('Itinéraire vers Lausanne',MAPL,'alt'));a.append(l)}
+  if(j.l.prix!=null){const l=el('details','aussi'),s=el('summary');s.append(el('span','','Office du tourisme de Lausanne'),el('b','',j.l.prix+' CHF'));l.append(s,dl([['Jusqu\'au',long(j.l.limite)+(j.l.bas?`, ensuite ${HAUT[cl]}\u00a0CHF`:'')],['Adresse','Avenue Louis-Ruchonnet 1, près de la gare'],['Horaires','tous les jours 9h–18h, sauf 25 décembre et 1er janvier']]),lien('Itinéraire vers Lausanne',MAPL,'alt'));a.append(l)}
   a.append(lien('Comparer avec le prix CFF en ligne',CFF,'alt'))
  }else if(j.qui==='l'){
   a.append(el('h3','',"À l'Office du tourisme de Lausanne"));
