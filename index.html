@@ -53,7 +53,7 @@ main{padding-block:18px 40px}
 .d{height:66px;border-radius:12px;padding:6px 2px;background:var(--cell);display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:transform .12s}
 .d:active{transform:scale(.94)}
 .d small{font-size:13px;line-height:1.2;font-weight:500}.d b{font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
-.d.o{background:var(--sun);color:var(--on)}.d.s{background:var(--cff);color:var(--oncff)}
+.d.o{background:var(--sun);color:var(--on)}.d.s{background:var(--cff);color:var(--oncff)}.d.s b{font-size:15px;letter-spacing:0}
 .d.l{background:var(--lau);color:#fff}.d.x{color:var(--soft)}.d.x b{font-size:13px;font-weight:500;letter-spacing:0}
 .d.o.p{background:var(--pal);color:var(--ink)}
 @media(min-width:600px){.d{height:76px}.d b{font-size:24px}}
@@ -63,7 +63,7 @@ main{padding-block:18px 40px}
 <main class="w">
  <p id="vieux" hidden></p>
  <div class="bar"><div class="seg" role="group" aria-label="Classe"><button id="c2" aria-pressed="true">2e classe</button><button id="c1" aria-pressed="false">1re</button></div>
- <div class="key"><span><i></i>Commune d'Oron</span><span class="l" id="kl" hidden><i></i>Lausanne, 7j/7</span><span class="s"><i></i>CFF en ligne</span></div></div>
+ <div class="key"><span><i></i>Commune d'Oron</span><span class="l" id="kl" hidden><i></i>Lausanne, 7j/7</span><span class="s"><i></i>CFF, à vérifier</span></div></div>
  <div id="cal"></div>
  <p id="msg" hidden></p>
 </main>
@@ -119,11 +119,12 @@ const dernier=(s,n,ok)=>{do s=plus(s,-n),n=1;while(!ok(s));return s};
 
 /* Prix réellement payable : le tarif bas de la commune s'arrête 10 jours avant */
 /* Le stock est national : même disponibilité à Oron et à Lausanne, seuls le rabais et les horaires changent */
-function jour(s){const r=data.days[s];if(!r)return null;const v=cl===2?r.g2:r.g1,sb=(cl===2?r.s2:r.s1)??null;
+function jour(s){const r=data.days[s];if(!r)return null;const v=(cl===2?r.g2:r.g1)??null;
 const guichet=(ok,fin,rabais)=>{const p=prochain(ok,fin);if(v==null||p>=s)return{prix:null,p};const bas=v<=BAS[cl]&&p<=plus(s,-10),brut=v<=BAS[cl]&&!bas?HAUT[cl]:v;return{prix:brut-rabais,brut,bas,p,limite:dernier(s,bas?10:1,ok)}};
-const o=guichet(ouvert,finOron,cfg.rabais),l=guichet(ouvertL,finL,0),c={prix:sb,limite:plus(s,-1)};
-let qui=null,m=null;for(const[k,x]of[['o',o],['s',c],['l',l]])if(x.prix!=null&&(!m||x.prix<m.prix)){qui=k;m=x}
-return{s,o,l,c,qui,prix:m?m.prix:null,vide:v==null}}
+const o=guichet(ouvert,finOron,cfg.rabais),l=guichet(ouvertL,finL,0);
+/* Les CFF n'autorisent pas la lecture automatique de leurs prix : on renvoie vers CFF.ch */
+let qui='s',m=null;for(const[k,x]of[['o',o],['l',l]])if(x.prix!=null&&(!m||x.prix<m.prix)){qui=k;m=x}
+return{s,o,l,qui,prix:m?m.prix:null,vide:v==null}}
 
 const NOM={o:"commune d'Oron",l:'Lausanne',s:'CFF'},OU={o:"À la commune d'Oron",l:'À Lausanne',s:'Sur CFF.ch'};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -137,22 +138,22 @@ function dessine(){
  const min=Math.min(...js.filter(j=>j.prix!=null).map(j=>j.prix)),bons=js.filter(j=>j.prix===min),b=bons[0];
  let g=null,mois='';
  for(const j of js){if(j.s.slice(0,7)!==mois){mois=j.s.slice(0,7);g=el('div','grid');g.append(el('h2','',cap(fmt(j.s,{month:'long',year:'numeric'}))));for(const x of['lu','ma','me','je','ve','sa','di'])g.append(el('span','',x));cal.append(g);for(let i=wd(j.s);i--;)g.append(el('div'))}
-  const c=el('button','d '+(j.qui||'x')+(j.prix>min?' p':''));c.append(el('small','',+j.s.slice(8)),el('b','',j.prix??'épuisé'));
-  c.setAttribute('aria-label',`${long(j.s)}, ${j.prix==null?'épuisé':j.prix+' francs, '+NOM[j.qui]}`);c.onclick=()=>ouvre(j.s);g.append(c)}
+  const c=el('button','d '+(j.qui||'x')+(j.prix>min?' p':''));c.append(el('small','',+j.s.slice(8)),el('b','',j.prix??'CFF'));
+  c.setAttribute('aria-label',`${long(j.s)}, ${j.prix==null?'à vérifier sur CFF.ch':j.prix+' francs, '+NOM[j.qui]}`);c.onclick=()=>ouvre(j.s);g.append(c)}
  const h=$('hero');if(b){h.disabled=false;h.onclick=()=>ouvre(b.s);const n=el('b','',b.prix);n.append(el('small','','CHF'));
   h.replaceChildren(n,el('span','',`la journée, dès le ${long(b.s)}`),el('i','',`${OU[b.qui]}, ${bons.length} jour${bons.length>1?'s':''} à ce prix`))}
  quand()}
 const heure=x=>{if(!x)return'jamais';const u=new Date(x),o={timeZone:'Europe/Zurich'},k=d=>d.toLocaleDateString('fr-CH',o),t=u.toLocaleTimeString('fr-CH',{...o,hour:'2-digit',minute:'2-digit'});return k(u)===k(new Date())?t:u.toLocaleDateString('fr-CH',{...o,day:'numeric',month:'short'})+' à '+t};
 function quand(){const b=$('maj'),v=$('vieux');b.classList.toggle('on',lit);b.disabled=lit;
  if(lit){$('quand').textContent='Relevé en cours';v.hidden=true;return}
- const pb=data&&data.days?['com','cff'].filter(k=>!data[k]||Date.now()-new Date(data[k])>108e5&&new Date().getHours()>8):[];$('quand').textContent=!data||!data.days?'Réessayer':pb.length?'Prix anciens':'Relevé à '+heure(data.com);
- v.hidden=!pb.length;if(pb.length)v.textContent=pb.map(p=>p==='com'?`Prix des communes pas à jour (dernier relevé : ${heure(data.com)}).`:`Prix CFF pas à jour (dernier relevé : ${heure(data.cff)}).`).join(' ')}
+ const pb=data&&data.days?['com'].filter(k=>!data[k]||Date.now()-new Date(data[k])>108e5&&new Date().getHours()>8):[];$('quand').textContent=!data||!data.days?'Réessayer':pb.length?'Prix anciens':'Relevé à '+heure(data.com);
+ v.hidden=!pb.length;if(pb.length)v.textContent=`Dernier relevé : ${heure(data.com)}. Vérifie le prix final avant d'acheter.`}
 function etat(t,liens){const m=$('msg');m.hidden=false;m.textContent=t+' ';if(liens)for(const[x,u]of[['Prix CFF',CFF],['Prix communes',COM]]){const a=el('a','',x);a.href=u;m.append(a,' ')}}
 
 function lien(x,u,c){const a=el('a',c,x);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function ouvre(s){const j=jour(s),c=$('corps');$('dt').textContent=cap(long(s));c.replaceChildren();
  const cmp=el('div','cmp'),max=PLEIN[cl];
- for(const[n,v,k]of[['Oron',j.o.prix,'o'],['Lausanne',j.l.prix,'l'],['CFF dégriffé',j.c.prix,'s'],['Carte normale',max,'']]){if(n==='Lausanne'&&j.vide)continue;const r=el('div','r '+(k===j.qui?k:''));r.append(el('span','',n));if(v==null)r.append(el('em','',k!=='s'&&!j.vide?'fermé avant le départ':'épuisé'));else{const d=el('div','',v+' CHF');d.style.width=Math.max(42,v/max*100)+'%';r.append(d)}cmp.append(r)}
+ for(const[n,v,k]of[['Oron',j.o.prix,'o'],['Lausanne',j.l.prix,'l'],['CFF dégriffé',null,'s'],['Carte normale',max,'']]){if(n==='Lausanne'&&j.vide)continue;const r=el('div','r '+(k===j.qui?k:''));r.append(el('span','',n));if(v==null)r.append(el('em','',k==='s'?'à vérifier sur CFF.ch':j.vide?'épuisé':'fermé avant le départ'));else{const d=el('div','',v+' CHF');d.style.width=Math.max(42,v/max*100)+'%';r.append(d)}cmp.append(r)}
  const a=el('div','act');
  const dl=l=>{const e=el('dl');for(const[t,d]of l)e.append(el('dt','',t),el('dd','',d));return e};
  if(j.qui==='o'){
@@ -162,16 +163,17 @@ function ouvre(s){const j=jour(s),c=$('corps');$('dt').textContent=cap(long(s));
   if(j.l.prix!=null)a.append(el('p','',`Guichet fermé ? L'Office du tourisme de Lausanne la vend aussi, tous les jours de 9h à 18h, à ${j.l.prix} CHF.`));
   a.append(lien('Itinéraire vers le guichet',MAP,'go'));
   a.append(lien('Voir les disponibilités sur le site des communes',COM,'alt'));
-  if(j.c.prix!=null)a.append(lien(`Ou acheter en ligne aux CFF, ${j.c.prix} CHF`,CFF,'alt'))
+  a.append(lien('Comparer avec le prix CFF en ligne',CFF,'alt'))
  }else if(j.qui==='l'){
   a.append(el('h3','',"À l'Office du tourisme de Lausanne"));
   a.append(dl([['Jusqu\'au',`${long(j.l.limite)}${j.l.bas?', ensuite '+HAUT[cl]+'\u00a0CHF':''}`],['Adresse','Avenue Louis-Ruchonnet 1, près de la gare'],['Horaires','tous les jours 9h–18h, sauf 25 décembre et 1er janvier'],['Pour qui','ouvert à tous, sans rabais habitant']]));
   a.append(lien('Itinéraire vers Lausanne',MAPL,'go'));
   a.append(lien("Infos de l'Office du tourisme",LAU,'alt'));
-  if(j.c.prix!=null)a.append(lien(`Ou acheter en ligne aux CFF, ${j.c.prix} CHF`,CFF,'alt'))
- }else if(j.qui==='s'){
-  a.append(el('h3','','En ligne aux CFF'));a.append(dl([['Jusqu\'au',long(j.c.limite)],['Où','CFF.ch ou app Mobile CFF']]));a.append(lien('Acheter sur CFF.ch',CFF,'go'))
- }else{a.append(el('h3','','Plus de carte dégriffée ce jour-là'));a.append(el('p','',`${j.vide?'Le stock est national : les autres communes sont épuisées aussi. ':''}Il reste la carte journalière normale pour le demi-tarif, à ${max} CHF.`));a.append(lien('Voir sur CFF.ch',PLEINURL,'go'))}
+  a.append(lien('Comparer avec le prix CFF en ligne',CFF,'alt'))
+ }else{
+  a.append(el('h3','','Regarde sur CFF.ch'));
+  a.append(el('p','',(j.vide?'Les cartes au prix commune sont épuisées ce jour-là, dans toute la Suisse.':'Les guichets ne rouvrent pas avant le départ.')+` Il reste peut-être une carte dégriffée CFF. Sinon, la carte normale coûte ${max} CHF.`));
+  a.append(lien('Voir le prix sur CFF.ch',CFF,'go'));a.append(lien('Carte journalière normale',PLEINURL,'alt'))}
  c.append(cmp,a);$('dlg').showModal()}
 $('ferme').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 for(const n of[1,2])$('c'+n).onclick=()=>{cl=n;try{localStorage.setItem('classe',n)}catch{}dessine()};

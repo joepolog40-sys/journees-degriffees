@@ -1,9 +1,8 @@
-// Lit les prix avec demi-tarif sur les deux sites officiels et met à jour prix.json
+// Lit les prix avec demi-tarif sur le site officiel des communes et met à jour prix.json
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 const SITES = {
   com: { url: process.env.URL_COM || 'https://www.cartejournaliere-commune.ch/fr', js: 'com.js', c: ['g2', 'g1'] },
-  cff: { url: process.env.URL_CFF || 'https://www.sbb.ch/fr/offres/carte-journaliere-degriffee', js: 'cff.js', c: ['s2', 's1'] },
 };
 const d = fs.existsSync('prix.json') ? JSON.parse(fs.readFileSync('prix.json', 'utf8')) : { days: {} };
 const nav = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: 'chrome' });
@@ -30,6 +29,6 @@ for (const [k, s] of Object.entries(SITES)) {
 await nav.close();
 const hier = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 for (const j of Object.keys(d.days)) if (j < hier || !Object.keys(d.days[j]).length) delete d.days[j];
-if (!reussis) { console.log('::error::Aucun site lisible, prix.json inchangé'); process.exit(1); }
+if (!reussis) { console.log('::error::Site illisible, prix.json inchangé'); process.exit(1); }
 d.days = Object.fromEntries(Object.entries(d.days).sort());
 fs.writeFileSync('prix.json', JSON.stringify(d) + '\n');
