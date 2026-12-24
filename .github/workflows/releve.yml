@@ -15,9 +15,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: npm install --no-save --no-package-lock playwright-core@1.49.1
+      - run: npm install --no-save --no-package-lock playwright-core@1.66.1
       - run: node releve.mjs
-      - run: |
+      # sur une branche d'essai, les prix sont lus mais pas enregistrés
+      - if: github.ref == 'refs/heads/main'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prix.json
